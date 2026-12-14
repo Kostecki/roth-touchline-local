@@ -1,0 +1,135 @@
+# Roth Touchline SL local readout: ESP32 on the controller's RS (RJ12) bus, ESPHome over Thread.
+# Protocol and findings: ../README.md and planning/roth-project-notes.md (private).
+#
+# Listen-only: the ESP reads the controller -> module line (RJ12 pin 3) and never transmits.
+# The stock Roth WiFi module stays plugged into the other RS socket.
+#   RJ12 pin 3 (controller -> module) --1 kΩ-- ${rx_pin}
+#   RJ12 pin 2 (GND)                  --------- GND
+#
+# A package: a device file sets the substitutions below and includes this file
+# (see roth-touchline-c6.yaml):
+#   name, friendly_name   device name
+#   api_key               API encryption key (also encrypts OTA)
+#   thread_tlv            the Thread dataset TLV
+#   variant, flash_size   the board
+#   rx_pin                GPIO wired to RJ12 pin 3. Not a pin shared with an onboard USB-UART
+#                         chip (on the C6-DevKitC-1 that rules out GPIO16/17).
+substitutions:
+  variant: esp32h2
+  flash_size: 4MB
+  log_level: INFO
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.10.0
+
+esp32:
+  variant: ${variant}
+  flash_size: ${flash_size}
+  framework:
+    type: esp-idf
+
+logger:
+  level: ${log_level} # DEBUG logs every LISTWY message from the controller
+  hardware_uart: USB_SERIAL_JTAG # keeps the hardware UARTs free
+
+network:
+  enable_ipv6: true
+
+openthread:
+  device_type: FTD # mains powered, so a Thread router
+  tlv: ${thread_tlv}
+  force_dataset: true
+
+api:
+  encryption:
+    key: ${api_key}
+ota:
+  - platform: esphome
+    encryption: {} # reuses the api encryption key
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [roth_rs]
+
+uart:
+  id: rs_bus
+  rx_pin:
+    number: ${rx_pin}
+    inverted: true # the line idles low
+    mode:
+      input: true
+      pullup: false # don't bias the bus
+  baud_rate: 9600
+  rx_buffer_size: 1024
+
+roth_rs:
+  uart_id: rs_bus
+  update_interval: 60s
+  frames:
+    name: Bus frames
+  crc_errors:
+    name: Bus CRC errors
+
+# Zone ids come from the controller's LISTWY dump (capture 05). Values arrive when a zone
+# changes, and for every zone when a module (re)connects, so after a boot a zone can stay
+# unknown until it next changes.
+sensor:
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+  - platform: roth_rs
+    zone: 2335
+    temperature: { name: Soveværelse temperature }
+    setpoint: { name: Soveværelse setpoint }
+    humidity: { name: Soveværelse humidity }
+    battery_level: { name: Soveværelse battery }
+  - platform: roth_rs
+    zone: 2354
+    temperature: { name: Kontor temperature }
+    setpoint: { name: Kontor setpoint }
+    humidity: { name: Kontor humidity }
+    battery_level: { name: Kontor battery }
+  - platform: roth_rs
+    zone: 2373
+    temperature: { name: Entre temperature }
+    setpoint: { name: Entre setpoint }
+    humidity: { name: Entre humidity }
+    battery_level: { name: Entre battery }
+  - platform: roth_rs
+    zone: 2392
+    temperature: { name: Badeværelse temperature }
+    setpoint: { name: Badeværelse setpoint }
+    humidity: { name: Badeværelse humidity }
+    battery_level: { name: Badeværelse battery }
+  - platform: roth_rs
+    zone: 2411
+    temperature: { name: Stue temperature }
+    setpoint: { name: Stue setpoint }
+    humidity: { name: Stue humidity }
+    battery_level: { name: Stue battery }
+
+binary_sensor:
+  - platform: roth_rs
+    zone: 2335
+    heating: { name: Soveværelse heating }
+  - platform: roth_rs
+    zone: 2354
+    heating: { name: Kontor heating }
+  - platform: roth_rs
+    zone: 2373
+    heating: { name: Entre heating }
+  - platform: roth_rs
+    zone: 2392
+    heating: { name: Badeværelse heating }
+  - platform: roth_rs
+    zone: 2411
+    heating: { name: Stue heating }
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: config

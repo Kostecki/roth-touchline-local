@@ -1,0 +1,15 @@
+# Test device: ESP32-C6-DevKitC-1 v1.2, built and flashed locally from this repo.
+#   uvx esphome run firmware/roth-touchline-c6.yaml
+# Secrets come from firmware/secrets.yaml (git-ignored; see secrets.example.yaml).
+# Flash over the board's "USB" port (native USB), not "UART"; logs appear there too.
+substitutions:
+  name: roth-touchline
+  friendly_name: Roth Touchline
+  api_key: !secret roth_touchline_api_key
+  thread_tlv: !secret thread_tlv
+  variant: esp32c6
+  flash_size: 8MB # ESP32-C6-WROOM-1-N8
+  rx_pin: GPIO23 # right header; GPIO16/17 belong to the onboard USB-UART chip
+
+packages:
+  roth_touchline: !include roth-touchline.yaml

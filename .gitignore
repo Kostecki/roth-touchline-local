@@ -1,0 +1,12 @@
+# Private working notes, manuals, photos and logic-analyser captures
+planning/
+captures/
+
+# ESPHome
+firmware/.esphome/
+firmware/secrets.yaml
+
+.DS_Store
+
+# Python
+__pycache__/
