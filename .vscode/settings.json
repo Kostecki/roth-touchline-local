@@ -1,0 +1,4 @@
+{
+  // ESPHome's YAML tags, so the YAML extension doesn't flag them as unresolved
+  "yaml.customTags": ["!secret scalar", "!include scalar", "!lambda scalar", "!extend scalar", "!remove scalar"]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decode a sigrok capture of the Roth/TECH RS bus into frames and ASCII messages.
+r"""Decode a sigrok capture of the Roth/TECH RS bus into frames and ASCII messages.
 
 Usage: tools/rs_decode.py CAPTURE.sr [--frames]
 
@@ -74,6 +74,8 @@ def blocks(fb: bytes):
 
 
 def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        sys.exit(__doc__.strip())
     capture = sys.argv[1]
     show_frames = "--frames" in sys.argv
     events = []

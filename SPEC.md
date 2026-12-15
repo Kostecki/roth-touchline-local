@@ -54,7 +54,7 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
 
 ## Firmware
 
-`firmware/roth-touchline-c6.yaml` as it is: `variant: esp32c6`, `rx_pin: GPIO23`, `tx_pin: GPIO22` (not inverted). The ESP answers the controller from boot.
+`firmware/roth-touchline.yaml` as it is: its defaults are this board (`variant: esp32c6`, `rx_pin: GPIO23`, `tx_pin: GPIO22`, not inverted). The ESP answers the controller from boot.
 
 ## Case
 

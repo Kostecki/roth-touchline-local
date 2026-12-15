@@ -8,7 +8,6 @@
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/climate/climate.h"
 #include "esphome/components/sensor/sensor.h"
-#include "esphome/components/switch/switch.h"
 #include "esphome/components/uart/uart.h"
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
@@ -58,9 +57,8 @@ class RothRS : public PollingComponent, public uart::UARTDevice {
   }
   void add_climate(RothClimate *climate) { this->climates_.push_back(climate); }
 
-  // Act as the internet module (answer the controller). On from boot when there's no switch for it;
+  // Act as the internet module (answer the controller). On from boot when tx_pin is set;
   // never on while the Roth WiFi module is plugged into the same bus.
-  void set_emulate_at_boot(bool emulate) { this->emulate_at_boot_ = emulate; }
   void set_emulate(bool emulate);
   bool is_emulating() const { return this->emulate_; }
   // Queue a text message (e.g. "<X|1.2.13|2356,3,0,220,0>") for the controller.
@@ -119,7 +117,6 @@ class RothRS : public PollingComponent, public uart::UARTDevice {
   // Emulation state.
   int tx_pin_{-1};
   bool emulate_{false};
-  bool emulate_at_boot_{false};
   bool tx_attached_{false};
   uint32_t tx_release_at_{0};
   HighFrequencyLoopRequester high_freq_;
@@ -165,14 +162,6 @@ class RothClimate : public climate::Climate, public Parented<RothRS> {
   uint16_t zone_{0};
   uint16_t setpoint_object_{0};  // 0 until the controller has sent the zone's type-102 object
   int mode_{0};
-};
-
-class EmulateSwitch : public switch_::Switch, public Parented<RothRS> {
- protected:
-  void write_state(bool state) override {
-    this->parent_->set_emulate(state);
-    this->publish_state(this->parent_->is_emulating());
-  }
 };
 
 }  // namespace esphome::roth_rs

@@ -1,6 +1,6 @@
 # The Gulvvarme device (ESP32-C6-DevKitC-1 v1.2), built from this working copy, including
 # uncommitted changes to the roth_rs component:
-#   uvx esphome run firmware/roth-touchline-c6.yaml --device OTA
+#   uvx esphome run firmware/local.yaml --device OTA
 # Secrets come from firmware/secrets.yaml (git-ignored; see secrets.example.yaml).
 # The first flash goes over the board's "USB" port (native USB), not "UART".
 # The ESPHome dashboard builds the same device from GitHub instead (see the README).

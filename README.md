@@ -31,7 +31,7 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 | Path | What |
 |---|---|
 | `SPEC.md` | PCB design (draft): RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, MODULE/LISTEN jumper |
-| `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `roth-touchline-c6.yaml` builds the device from the working copy |
+| `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `local.yaml` builds the device from the working copy |
 | `hardware/` | KiCad library (footprint for the RJ12 jack on hand) |
 | `tools/` | `rs_decode.py`: decode a sigrok capture into frames and the controller's ASCII messages |
 | `planning/` | Private: findings, measurements, photos, manual (gitignored) |
@@ -62,7 +62,7 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
    Other wiring: override `rx_pin`, `tx_pin`, `variant` and `flash_size` in `substitutions`.
 3. Flash the DevKit over its **USB** port (not UART): **Install → Plug into this computer** (Chrome or Edge). It joins your Thread network as a router and Home Assistant discovers it. Later updates: **Install → Wirelessly**.
 
-To build from a local checkout instead, including uncommitted changes: copy `firmware/secrets.example.yaml` to `firmware/secrets.yaml`, fill it in, then `uvx esphome run firmware/roth-touchline-c6.yaml`.
+To build from a local checkout instead, including uncommitted changes: copy `firmware/secrets.example.yaml` to `firmware/secrets.yaml`, fill it in, then `uvx esphome run firmware/local.yaml`.
 
 Entities: a device per room (Soveværelse, Kontor, Entre, Badeværelse, Stue), each in its area, with a thermostat and Temperature, Setpoint, Humidity, Battery and Heating; on the main device, Uptime, Bus frames, Bus CRC errors and Restart. The rooms and their zone ids are in `roth-touchline.yaml`.
 

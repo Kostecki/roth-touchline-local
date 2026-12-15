@@ -54,10 +54,10 @@ static std::vector<std::string> split(const std::string &text, char sep) {
 }
 
 void RothRS::setup() {
-  if (this->tx_pin_ >= 0)
+  if (this->tx_pin_ >= 0) {
     this->attach_tx_(false);  // released: the transistor is off and pin 1 is left to the controller
-  if (this->emulate_at_boot_)
     this->set_emulate(true);
+  }
 }
 
 void RothRS::loop() {
@@ -358,11 +358,7 @@ void RothRS::handle_text_(const uint8_t *data, size_t len) {
 
 void RothRS::handle_message_(const std::string &message) {
   if (message.rfind("<LISTWY|", 0) != 0) {
-    if (this->emulate_) {
-      ESP_LOGI(TAG, "Message: %.200s%s", message.c_str(), message.size() > 200 ? "..." : "");
-    } else {
-      ESP_LOGV(TAG, "Message: %s", message.c_str());
-    }
+    ESP_LOGD(TAG, "Message: %.200s%s", message.c_str(), message.size() > 200 ? "..." : "");
     return;
   }
   ESP_LOGD(TAG, "Message: %s", message.c_str());
@@ -434,11 +430,9 @@ void RothRS::handle_object_(const std::string &object) {
 }
 
 void RothRS::update() {
-  ESP_LOGD(TAG, "Bytes: %u, frames OK: %u, CRC errors: %u, replies: %u", (unsigned) this->bytes_,
-           (unsigned) this->frames_, (unsigned) this->crc_errors_, (unsigned) this->replies_);
-  if (this->emulate_)
-    ESP_LOGI(TAG, "Emulating: frames %u, replies %u, hello %s, outbox %u", (unsigned) this->frames_,
-             (unsigned) this->replies_, this->hello_done_ ? "done" : "pending", (unsigned) this->outbox_.size());
+  ESP_LOGD(TAG, "Bytes: %u, frames OK: %u, CRC errors: %u, replies: %u, hello %s, outbox %u",
+           (unsigned) this->bytes_, (unsigned) this->frames_, (unsigned) this->crc_errors_,
+           (unsigned) this->replies_, this->hello_done_ ? "done" : "pending", (unsigned) this->outbox_.size());
   if (this->frames_sensor_ != nullptr)
     this->frames_sensor_->publish_state(this->frames_);
   if (this->crc_errors_sensor_ != nullptr)
@@ -447,7 +441,7 @@ void RothRS::update() {
 
 void RothRS::dump_config() {
   ESP_LOGCONFIG(TAG, "Roth RS bus:");
-  ESP_LOGCONFIG(TAG, "  Module emulation: %s (TX pin %d)", this->tx_pin_ >= 0 ? "available" : "not configured",
+  ESP_LOGCONFIG(TAG, "  Internet module: %s (TX pin %d)", this->tx_pin_ >= 0 ? "answering" : "listen only",
                 this->tx_pin_);
   ESP_LOGCONFIG(TAG, "  Zone sensors: %u, binary sensors: %u", (unsigned) this->zone_sensors_.size(),
                 (unsigned) this->zone_binary_sensors_.size());

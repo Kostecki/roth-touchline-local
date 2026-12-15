@@ -9,7 +9,7 @@
 #   RJ12 pin 2 (GND)                  --------- GND
 #
 # A package: a device file sets the substitutions below and pulls this file from GitHub
-# (see the README), or includes it locally (roth-touchline-c6.yaml).
+# (see the README), or includes it locally (local.yaml).
 #   name, friendly_name   device name
 #   api_key               API encryption key (also encrypts OTA)
 #   thread_tlv            the Thread dataset TLV
@@ -69,7 +69,7 @@ ota:
   - platform: esphome
     encryption: {} # reuses the api encryption key
 
-# From GitHub, so the package also builds in the ESPHome dashboard. roth-touchline-c6.yaml
+# From GitHub, so the package also builds in the ESPHome dashboard. local.yaml
 # adds the working copy after it, which takes precedence (the last source listed wins).
 external_components:
   - source:
