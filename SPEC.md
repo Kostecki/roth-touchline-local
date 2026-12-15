@@ -18,7 +18,7 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
 ## Electrical
 
 - **J1**: RJ12 6P6C side-entry PCB jack, tab down, through-hole (the one on hand, `planning/rj12-drawing.jpg`), plugged into the controller with the same cable as the breakout. Footprint `hardware/Roth_RS.pretty/RJ12_6P6C_SideEntry_OnHand`: KiCad's Amphenol 54601 geometry (pegs 10.16 mm apart, rows 6.35/8.89 mm from the pegs, 1.27 mm pitch) but with the **stagger mirrored**, as on the drawing and the real jack, and holes enlarged (pins 1.0 mm, pegs 3.4 mm). Pad numbers follow the breakout wiring: pad 1 = Yellow, in the far row at the outer end, opposite Orange (pad 6) at the other end of the near row. Checked against the breakout jack: seen from below with the opening at the top, Yellow is bottom right and Orange top left.
-- **Receive (pin 3)**: J1.3 → TVS to GND → R1 (1 kΩ) → GPIO.
+- **Receive (pin 3)**: J1.3 → R1 (1 kΩ) → GPIO.
   - 1 kΩ is what the bench C6 runs on (0 CRC errors). Checked that an unpowered ESP doesn't load the line: with the WiFi module running, pin 3 read 0.80–0.85 V both with the unpowered C6 connected through 1 kΩ and with it disconnected.
 - **Transmit (pin 1)**: open-collector. Q1 **2N3904** (TO-92, on hand), emitter to GND, collector → R2 (100 Ω) → JP1 → J1.1.
   - Base from a GPIO through R3 (10 kΩ; 7.5 kΩ also fine): ~0.26 mA base current against a ~0.55 mA load, so Q1 saturates (V_CE ≈ 0.1 V).
@@ -29,7 +29,7 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
     - **Cap on 1–2 (MODULE)**: the ESP is the controller's internet module (normal use).
     - **Cap on 2–3 (LISTEN)**: cap parked, transmit disconnected: hardware listen-only, e.g. next to a Roth WiFi module or to rule the ESP out when debugging the bus. Parked on the transistor side, so nothing extra hangs on the bus line.
 - **Pin 6 (DNP)**: GPIO → R5 → J1.6, unpopulated, in case the controller needs the module's pin-6 level. Value chosen if it's ever needed.
-- **ESD (optional, DNP by default)**: footprints for single-line bidirectional TVS diodes to GND on J1.1 and J1.3. The bench C6 runs without any. No rail-referenced ESD arrays: their steering diodes to 3V3 would clamp the bus lines whenever the board is unpowered.
+- **No ESD diodes**: low-leakage ESD diodes are SMD-only, and surge TVS diodes (SMF5.0CA, SA5.0CA, P6KE6.8CA) leak up to hundreds of µA at 5 V, too much against pin 1's ~5 kΩ pull-up. R1 limits the current into the ESP's own pin protection; pin 1 only reaches Q1's collector (40 V) through R2. The bench C6 ran without any.
 - **U1**: ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1-N8, PCB antenna) on two 1×16 2.54 mm female headers, powered by its own USB-C (either port). The same board that ran as the module on the bench, including an overnight run. Chosen over the H2 SuperMini: proven on this bus, better antenna; size doesn't matter next to the Roth module it replaces (a thermostat-sized wall box).
 - **Debug**: J2, a 1×3 2.54 mm pin header for logic-analyser leads: `GND`, `RX` (J1.3, controller → ESP), `TX` (J1.1, ESP → controller).
 
@@ -51,7 +51,7 @@ KiCad 10 project in `hardware/` (`Roth RS Interface.kicad_pro`); `scripts/fab.sh
 - 2 layers, 50 × 52 mm, 1.6 mm. Signals on 0.3 mm traces, no vias; GND is a pour on both layers.
 - **U1** on the left, its top edge flush with the board's top edge: the antenna overhangs the board, so there's no copper under it. Both USB-C ports at the bottom edge.
 - **J1** bottom right, its opening flush with the bottom edge: the USB and RJ12 cables leave the same side.
-- Between them, top to bottom: R1, R3, R5 (DNP), Q1 and R4; R2 upright on the right; JP1 horizontal right above J1, pin 1 over J1.1, labelled `LISTEN` over pins 2–3 and `MODULE` under pins 1–2; J2 (`GND` `RX` `TX`) in line with it, under R4. D1/D2 (DNP, SOD-123) on the bottom side, between R4 and the headers.
+- Between them, top to bottom: R1, R3, R5 (DNP), Q1 and R4; R2 upright on the right; JP1 horizontal right above J1, pin 1 over J1.1, labelled `LISTEN` over pins 2–3 and `MODULE` under pins 1–2; J2 (`GND` `RX` `TX`) in line with it, under R4.
 - 2 × M2 holes on GND: top right, and under the DevKit's USB end (screw the board down before plugging the DevKit in).
 - Silkscreen: each resistor's reference and value where its body goes (`R1 1k`), `Roth Touchline SL Local` and `v1.0` under the DevKit, the DevKit outline with `UART`/`USB` at its port end.
 - Hand-soldered from parts on hand: the resistors, Q1, J1, JP1 (1×3 header + jumper cap), J2 (1×3 header) and two 1×16 female headers for the DevKit. Bare PCB order only, no PCBA.

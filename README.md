@@ -76,7 +76,7 @@ Entities: a device per room (Soveværelse, Kontor, Entre, Badeværelse, Stue), e
 KICAD_CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli scripts/fab.sh
 ```
 
-Before ordering, print `fab/roth-rs-interface-1to1.pdf` at 100 % and lay the DevKit and the RJ12 jack on it. Upload `fab/roth-rs-interface-gerbers.zip` to JLCPCB as a bare board (no assembly). Parts: `fab/roth-rs-interface-parts.csv`, plus two 1×16 2.54 mm female headers for the DevKit and a jumper cap for JP1. D1, D2 and R5 are optional (DNP).
+Before ordering, print `fab/roth-rs-interface-1to1.pdf` at 100 % and lay the DevKit and the RJ12 jack on it. Upload `fab/roth-rs-interface-gerbers.zip` to JLCPCB as a bare board (no assembly). Parts: `fab/roth-rs-interface-parts.csv`, plus two 1×16 2.54 mm female headers for the DevKit and a jumper cap for JP1. R5 is optional (DNP).
 
 ## How it connects
 
