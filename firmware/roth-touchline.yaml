@@ -1,9 +1,11 @@
-# Roth Touchline SL local readout: ESP32 on the controller's RS (RJ12) bus, ESPHome over Thread.
+# Roth Touchline SL local control: an ESP32 on the controller's RS (RJ12) bus, ESPHome over Thread.
 # Protocol and findings: ../README.md and planning/roth-project-notes.md (private).
 #
-# Listen-only: the ESP reads the controller -> module line (RJ12 pin 3) and never transmits.
-# The stock Roth WiFi module stays plugged into the other RS socket.
+# The ESP replaces the Roth WiFi module: it answers the controller as the internet module
+# (address FFF4) from boot, gets every zone in the dump that follows, and writes setpoints.
+# Unplug the Roth WiFi module: two modules on one bus collide.
 #   RJ12 pin 3 (controller -> module) --1 kΩ-- ${rx_pin}
+#   RJ12 pin 1 (module -> controller) -- 2N3904 collector; emitter GND; base --10 kΩ-- ${tx_pin}
 #   RJ12 pin 2 (GND)                  --------- GND
 #
 # A package: a device file sets the substitutions below and includes this file
@@ -14,6 +16,7 @@
 #   variant, flash_size   the board
 #   rx_pin                GPIO wired to RJ12 pin 3. Not a pin shared with an onboard USB-UART
 #                         chip (on the C6-DevKitC-1 that rules out GPIO16/17).
+#   tx_pin                GPIO driving the transistor on RJ12 pin 1
 substitutions:
   variant: esp32h2
   flash_size: 4MB
@@ -23,6 +26,20 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   min_version: 2026.10.0
+  # One Home Assistant device per room, each in its area (matched by name), like the cloud
+  # integration. The ESP's own device keeps the bus diagnostics.
+  areas:
+    - { id: area_sovevaerelse, name: Soveværelse }
+    - { id: area_kontor, name: Kontor }
+    - { id: area_entre, name: Entre }
+    - { id: area_badevaerelse, name: Badeværelse }
+    - { id: area_stue, name: Stue }
+  devices:
+    - { id: sovevaerelse, name: Soveværelse, area_id: area_sovevaerelse, relation: via }
+    - { id: kontor, name: Kontor, area_id: area_kontor, relation: via }
+    - { id: entre, name: Entre, area_id: area_entre, relation: via }
+    - { id: badevaerelse, name: Badeværelse, area_id: area_badevaerelse, relation: via }
+    - { id: stue, name: Stue, area_id: area_stue, relation: via }
 
 esp32:
   variant: ${variant}
@@ -67,67 +84,76 @@ uart:
   rx_buffer_size: 1024
 
 roth_rs:
+  id: roth
   uart_id: rs_bus
+  tx_pin: ${tx_pin}
   update_interval: 60s
   frames:
     name: Bus frames
   crc_errors:
     name: Bus CRC errors
 
-# Zone ids come from the controller's LISTWY dump (capture 05). Values arrive when a zone
-# changes, and for every zone when a module (re)connects, so after a boot a zone can stay
-# unknown until it next changes.
+# Zone ids come from the controller's LISTWY dump (capture 05). After every boot the controller
+# dumps all zones, one every ~2 minutes, so they fill in within ~10 minutes; then a zone
+# updates whenever it changes.
+climate:
+  - { platform: roth_rs, zone: 2335, name: "", device_id: sovevaerelse }
+  - { platform: roth_rs, zone: 2354, name: "", device_id: kontor }
+  - { platform: roth_rs, zone: 2373, name: "", device_id: entre }
+  - { platform: roth_rs, zone: 2392, name: "", device_id: badevaerelse }
+  - { platform: roth_rs, zone: 2411, name: "", device_id: stue }
+
 sensor:
   - platform: uptime
     name: Uptime
     entity_category: diagnostic
   - platform: roth_rs
     zone: 2335
-    temperature: { name: Soveværelse temperature }
-    setpoint: { name: Soveværelse setpoint }
-    humidity: { name: Soveværelse humidity }
-    battery_level: { name: Soveværelse battery }
+    temperature: { name: Temperature, device_id: sovevaerelse }
+    setpoint: { name: Setpoint, device_id: sovevaerelse }
+    humidity: { name: Humidity, device_id: sovevaerelse }
+    battery_level: { name: Battery, device_id: sovevaerelse }
   - platform: roth_rs
     zone: 2354
-    temperature: { name: Kontor temperature }
-    setpoint: { name: Kontor setpoint }
-    humidity: { name: Kontor humidity }
-    battery_level: { name: Kontor battery }
+    temperature: { name: Temperature, device_id: kontor }
+    setpoint: { name: Setpoint, device_id: kontor }
+    humidity: { name: Humidity, device_id: kontor }
+    battery_level: { name: Battery, device_id: kontor }
   - platform: roth_rs
     zone: 2373
-    temperature: { name: Entre temperature }
-    setpoint: { name: Entre setpoint }
-    humidity: { name: Entre humidity }
-    battery_level: { name: Entre battery }
+    temperature: { name: Temperature, device_id: entre }
+    setpoint: { name: Setpoint, device_id: entre }
+    humidity: { name: Humidity, device_id: entre }
+    battery_level: { name: Battery, device_id: entre }
   - platform: roth_rs
     zone: 2392
-    temperature: { name: Badeværelse temperature }
-    setpoint: { name: Badeværelse setpoint }
-    humidity: { name: Badeværelse humidity }
-    battery_level: { name: Badeværelse battery }
+    temperature: { name: Temperature, device_id: badevaerelse }
+    setpoint: { name: Setpoint, device_id: badevaerelse }
+    humidity: { name: Humidity, device_id: badevaerelse }
+    battery_level: { name: Battery, device_id: badevaerelse }
   - platform: roth_rs
     zone: 2411
-    temperature: { name: Stue temperature }
-    setpoint: { name: Stue setpoint }
-    humidity: { name: Stue humidity }
-    battery_level: { name: Stue battery }
+    temperature: { name: Temperature, device_id: stue }
+    setpoint: { name: Setpoint, device_id: stue }
+    humidity: { name: Humidity, device_id: stue }
+    battery_level: { name: Battery, device_id: stue }
 
 binary_sensor:
   - platform: roth_rs
     zone: 2335
-    heating: { name: Soveværelse heating }
+    heating: { name: Heating, device_id: sovevaerelse }
   - platform: roth_rs
     zone: 2354
-    heating: { name: Kontor heating }
+    heating: { name: Heating, device_id: kontor }
   - platform: roth_rs
     zone: 2373
-    heating: { name: Entre heating }
+    heating: { name: Heating, device_id: entre }
   - platform: roth_rs
     zone: 2392
-    heating: { name: Badeværelse heating }
+    heating: { name: Heating, device_id: badevaerelse }
   - platform: roth_rs
     zone: 2411
-    heating: { name: Stue heating }
+    heating: { name: Heating, device_id: stue }
 
 button:
   - platform: restart

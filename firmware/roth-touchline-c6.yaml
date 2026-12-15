@@ -10,6 +10,16 @@ substitutions:
   variant: esp32c6
   flash_size: 8MB # ESP32-C6-WROOM-1-N8
   rx_pin: GPIO23 # right header; GPIO16/17 belong to the onboard USB-UART chip
+  tx_pin: GPIO22 # bench: 7.5 kΩ to the 2N3904 base
 
 packages:
   roth_touchline: !include roth-touchline.yaml
+
+# Bench only: send raw text to the controller, e.g. <X|1.2.13|2413,3,0,220,0>.
+api:
+  actions:
+    - action: send_text
+      variables:
+        message: string
+      then:
+        - lambda: id(roth).queue_text(std::string(message.c_str(), message.size()));
