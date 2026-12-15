@@ -8,7 +8,8 @@
 # For a visual check, open the board's STEP in its own document. From the repo root:
 #   kicad-cli pcb export step --subst-models --no-dnp --no-unspecified -f \
 #     -o hardware/case/board.step "hardware/Roth RS Interface.kicad_pcb"
-# Mounting: screw the base to the wall (two ~3.5 mm pan-head screws, cables pointing down), then
+# Mounting: screw the base to the wall (two pan-head screws, 3.5x15 into wood or 4x30 with plugs,
+# cables pointing down), then
 # press the heat-set inserts into the standoffs, screw the board on (2 x M3x5 through H1/H2), then
 # snap the lid on.
 import adsk.core
@@ -39,7 +40,7 @@ STANDOFF_EXTRA = 1.5  # below the tails; leaves room for the wall screws' pan he
 INSERT_HOLE, INSERT_DEPTH = 4.0, 4.0  # insert length + 1, so the displaced plastic has room
 POST_D = 7.5  # INSERT_HOLE + 2 x 1.6, rounded up
 REST_D = 2.5
-SCREW_D = 4.2  # wall screws
+SCREW_D = 4.5  # wall screws: clears 3.5 and 4 mm pan heads (heads up to ~3 mm tall fit under the board)
 LIP_T, LIP_H, FIT = 0.8, 3.0, 0.05  # base lip the lid slides over (the smart relay's FIT 0.1 was a little loose)
 LIP_INSET = 3.0  # lips stop short of the rounded corners, where the skirt would get thin
 # Snap ridge on each long lip. It catches by SNAP - FIT. Gentle top flank to slide on, steep bottom
