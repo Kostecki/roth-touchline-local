@@ -41,14 +41,14 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 
 `firmware/roth-touchline.yaml` is an ESPHome package (ESPHome 2026.10.0 or newer) for an ESP32-C6-DevKitC-1 with RX on GPIO23 and TX on GPIO22. The ESPHome dashboard pulls it, and the `roth_rs` component, from GitHub, so changes pushed to `main` reach the device the next time you press **Install** there.
 
-1. In the dashboard's **Secrets**, add `thread_tlv` and an API key, `roth_touchline_api_key` (`openssl rand -base64 32`; it also encrypts OTA). For a device that's already in Home Assistant, reuse its current key, or Home Assistant loses the connection until you enter the new one. `firmware/secrets.example.yaml` explains how to get the Thread TLV.
+1. In the dashboard's **Secrets**, add `thread_tlv` and an API key, `underfloor_heating__api_encryption_key` (`openssl rand -base64 32`; it also encrypts OTA). For a device that's already in Home Assistant, reuse its current key, or Home Assistant loses the connection until you enter the new one. `firmware/secrets.example.yaml` explains how to get the Thread TLV.
 2. Create a new device, skip the Wi-Fi questions, and replace its YAML with:
 
    ```yaml
    substitutions:
-     name: roth-touchline
+     name: underfloor-heating
      friendly_name: Gulvvarme
-     api_key: !secret roth_touchline_api_key
+     api_key: !secret underfloor_heating__api_encryption_key
      thread_tlv: !secret thread_tlv
 
    packages:

@@ -5,9 +5,9 @@
 # The first flash goes over the board's "USB" port (native USB), not "UART".
 # The ESPHome dashboard builds the same device from GitHub instead (see the README).
 substitutions:
-  name: roth-touchline
+  name: underfloor-heating
   friendly_name: Gulvvarme
-  api_key: !secret roth_touchline_api_key
+  api_key: !secret underfloor_heating__api_encryption_key
   thread_tlv: !secret thread_tlv
 
 packages:
