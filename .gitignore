@@ -10,3 +10,9 @@ firmware/secrets.yaml
 
 # Python
 __pycache__/
+
+# KiCad
+hardware/*-backups/
+hardware/.history/
+hardware/fp-info-cache
+hardware/*.lck

@@ -8,7 +8,7 @@ An ESP32 running ESPHome **replaces the Roth WiFi internet module**. It plugs in
 
 - **Working on the bench** (ESP32-C6 DevKit on a breadboard): the controller accepts the ESP as its internet module, dumps every zone to it after each connect, and takes setpoint writes. An overnight run answered ~615,000 frames without a miss, a reconnect or a CRC error.
 - **Firmware** (`firmware/`): one climate entity per zone (temperature, setpoint, heating/idle, humidity), plus temperature, setpoint, humidity, battery and heating entities.
-- **Next:** the PCB (`SPEC.md`), then a printed case.
+- **PCB:** designed (`hardware/`, `SPEC.md`), not yet ordered. **Next:** order and solder it, then a printed case.
 
 ## How it works
 
@@ -30,9 +30,11 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 
 | Path | What |
 |---|---|
-| `SPEC.md` | PCB design (draft): RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, MODULE/LISTEN jumper |
+| `SPEC.md` | PCB design: RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, MODULE/LISTEN jumper |
 | `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `local.yaml` builds the device from the working copy |
-| `hardware/` | KiCad library (footprint for the RJ12 jack on hand) |
+| `hardware/` | KiCad 10 project, with the `Roth_RS` library (DevKit symbol and socket footprint, the RJ12 jack on hand) |
+| `scripts/fab.sh` | ERC + DRC (with schematic parity), then gerbers, drill files and a parts list into `fab/` |
+| `fab/` | Order files: `roth-rs-interface-gerbers.zip` for a bare 2-layer PCB, `roth-rs-interface-parts.csv` |
 | `tools/` | `rs_decode.py`: decode a sigrok capture into frames and the controller's ASCII messages |
 | `planning/` | Private: findings, measurements, photos, manual (gitignored) |
 | `captures/` | Logic-analyser captures of the RS bus (gitignored) |
@@ -65,6 +67,16 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 To build from a local checkout instead, including uncommitted changes: copy `firmware/secrets.example.yaml` to `firmware/secrets.yaml`, fill it in, then `uvx esphome run firmware/local.yaml`.
 
 Entities: a device per room (Soveværelse, Kontor, Entre, Badeværelse, Stue), each in its area, with a thermostat and Temperature, Setpoint, Humidity, Battery and Heating; on the main device, Uptime, Bus frames, Bus CRC errors and Restart. The rooms and their zone ids are in `roth-touchline.yaml`.
+
+## PCB
+
+50 × 52 mm, 2 layers, every part through-hole and hand-soldered (`SPEC.md`). Build the order files with:
+
+```sh
+KICAD_CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli scripts/fab.sh
+```
+
+Before ordering, print `fab/roth-rs-interface-1to1.pdf` at 100 % and lay the DevKit and the RJ12 jack on it. Upload `fab/roth-rs-interface-gerbers.zip` to JLCPCB as a bare board (no assembly). Parts: `fab/roth-rs-interface-parts.csv`, plus two 1×16 2.54 mm female headers for the DevKit and a jumper cap for JP1. D1, D2 and R5 are optional (DNP).
 
 ## How it connects
 

@@ -1,4 +1,4 @@
-# Roth RS bus interface v1.0 — design (draft)
+# Roth RS bus interface v1.0 — design
 
 A small, fully hand-soldered board (bare PCB from JLC, no assembly) that plugs into the Roth Touchline SL controller's RS (RJ12) socket and connects it to an ESP32-C6-DevKitC-1 running ESPHome over Thread (Thread only: the firmware has no `wifi:` block, so the C6's WiFi stays off). The ESP replaces the Roth WiFi module: it answers the controller as its internet module, reads every zone and writes setpoints (bench-proven on an ESP32-C6, including an overnight run). A jumper (JP1) disconnects the transmit path for listen-only use.
 
@@ -30,8 +30,8 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
     - **Cap on 2–3 (LISTEN)**: cap parked, transmit disconnected: hardware listen-only, e.g. next to a Roth WiFi module or to rule the ESP out when debugging the bus. Parked on the transistor side, so nothing extra hangs on the bus line.
 - **Pin 6 (DNP)**: GPIO → R5 → J1.6, unpopulated, in case the controller needs the module's pin-6 level. Value chosen if it's ever needed.
 - **ESD (optional, DNP by default)**: footprints for single-line bidirectional TVS diodes to GND on J1.1 and J1.3. The bench C6 runs without any. No rail-referenced ESD arrays: their steering diodes to 3V3 would clamp the bus lines whenever the board is unpowered.
-- **U1**: ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1-N8, PCB antenna) on two 1×16 2.54 mm female headers, powered by its own USB-C (either port). The same board that ran as the module on the bench, including an overnight run. Chosen over the H2 SuperMini: proven on this bus, better antenna; size doesn't matter next to the Roth module it replaces (a thermostat-sized wall box). Antenna end at a board edge with a copper keepout on both layers.
-- **Debug**: test pads for J1.1, J1.3 and GND (logic analyser clips).
+- **U1**: ESP32-C6-DevKitC-1 v1.2 (ESP32-C6-WROOM-1-N8, PCB antenna) on two 1×16 2.54 mm female headers, powered by its own USB-C (either port). The same board that ran as the module on the bench, including an overnight run. Chosen over the H2 SuperMini: proven on this bus, better antenna; size doesn't matter next to the Roth module it replaces (a thermostat-sized wall box).
+- **Debug**: J2, a 1×3 2.54 mm pin header for logic-analyser leads: `GND`, `RX` (J1.3, controller → ESP), `TX` (J1.1, ESP → controller).
 
 ### U1 pin map
 
@@ -46,11 +46,15 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
 
 ## PCB
 
-- 2 layers, ~65 × 40 mm (set by the DevKit). J1 at one short edge, the DevKit's antenna end at the opposite edge with a copper keepout on both layers. The DevKit's USB ports reachable for power and reflashing.
-- GND pour on both layers, stitching vias.
-- 2 × M2 mounting holes on GND.
-- All parts through-hole and hand-soldered (resistors, Q1, J1, U1 headers); the optional TVS footprints are the only SMD (SOD-123, easy by hand). Bare PCB order only, no PCBA.
-- Silkscreen: `RS → controller`, `MODULE` / `LISTEN` beside JP1's two positions, `Roth RS v1.0`.
+KiCad 10 project in `hardware/` (`Roth RS Interface.kicad_pro`); `scripts/fab.sh` runs ERC and DRC (with schematic parity) and writes the gerbers, drill files and a parts list to `fab/`.
+
+- 2 layers, 50 × 52 mm, 1.6 mm. Signals on 0.3 mm traces, no vias; GND is a pour on both layers.
+- **U1** on the left, its top edge flush with the board's top edge: the antenna overhangs the board, so there's no copper under it. Both USB-C ports at the bottom edge.
+- **J1** bottom right, its opening flush with the bottom edge: the USB and RJ12 cables leave the same side.
+- Between them, top to bottom: R1, R3, R5 (DNP), Q1 and R4; R2 upright on the right; JP1 horizontal right above J1, pin 1 over J1.1, labelled `LISTEN` over pins 2–3 and `MODULE` under pins 1–2; J2 (`GND` `RX` `TX`) in line with it, under R4. D1/D2 (DNP, SOD-123) on the bottom side, between R4 and the headers.
+- 2 × M2 holes on GND: top right, and under the DevKit's USB end (screw the board down before plugging the DevKit in).
+- Silkscreen: each resistor's reference and value where its body goes (`R1 1k`), `Roth Touchline SL Local` and `v1.0` under the DevKit, the DevKit outline with `UART`/`USB` at its port end.
+- Hand-soldered from parts on hand: the resistors, Q1, J1, JP1 (1×3 header + jumper cap), J2 (1×3 header) and two 1×16 female headers for the DevKit. Bare PCB order only, no PCBA.
 
 ## Firmware
 
@@ -60,6 +64,6 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
 
 Later: Fusion-scripted, like smart-usb-relay, once the board outline is fixed.
 
-## Open before layout
+## Bench tests
 
-- Bench tests done: TX stage, module emulation with setpoint writes, overnight run (2026-12-14/15), all on this DevKit.
+Done on this DevKit before the layout: TX stage, module emulation with setpoint writes, overnight run (2026-12-14/15).
