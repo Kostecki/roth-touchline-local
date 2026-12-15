@@ -4,7 +4,7 @@
 # Flash over the board's "USB" port (native USB), not "UART"; logs appear there too.
 substitutions:
   name: roth-touchline
-  friendly_name: Roth Touchline
+  friendly_name: Gulvvarme
   api_key: !secret roth_touchline_api_key
   thread_tlv: !secret thread_tlv
   variant: esp32c6
