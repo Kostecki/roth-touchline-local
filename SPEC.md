@@ -52,7 +52,7 @@ KiCad 10 project in `hardware/` (`Roth RS Interface.kicad_pro`); `scripts/fab.sh
 - **U1** on the left, its top edge flush with the board's top edge: the antenna overhangs the board, so there's no copper under it. Both USB-C ports at the bottom edge.
 - **J1** bottom right, its opening flush with the bottom edge: the USB and RJ12 cables leave the same side.
 - Between them, top to bottom: R1, R3, R5 (DNP), Q1 and R4; R2 upright on the right; JP1 horizontal above J1, labelled `LISTEN` over pins 2–3 and `CONTROL` under pins 1–2; J2 (`GND` `RX` `TX`) in line with it; the two headers sit halfway between R4 and J1, centred on J1 like the jack itself between the DevKit and the edge.
-- 2 × M2 holes on GND: top right, and under the DevKit's USB end (screw the board down before plugging the DevKit in).
+- 2 × M3 holes (3.2 mm, no copper): top right, and under the DevKit's USB end (screw the board down before plugging the DevKit in). They screw into M3 heat-set inserts in the case (`hardware/case/`).
 - Silkscreen: each resistor's reference and value where its body goes (`R1 1k`), `Roth Touchline SL` / `Local Control` / `v1.0` under the DevKit, the DevKit outline with `UART`/`USB` at its port end.
 - Hand-soldered from parts on hand: the resistors, Q1, J1, JP1 (1×3 header + jumper cap), J2 (1×3 header) and two 1×16 female headers for the DevKit. Bare PCB order only, no PCBA.
 

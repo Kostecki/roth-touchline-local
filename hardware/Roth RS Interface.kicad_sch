@@ -874,13 +874,9 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "Mechanical:MountingHole_Pad"
-		(pin_numbers
-			(hide yes)
-		)
+	(symbol "Mechanical:MountingHole"
 		(pin_names
 			(offset 1.016)
-			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -888,7 +884,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "H"
-			(at 0 6.35 0)
+			(at 0 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -897,8 +893,8 @@
 				)
 			)
 		)
-		(property "Value" "MountingHole_Pad"
-			(at 0 4.445 0)
+		(property "Value" "MountingHole"
+			(at 0 3.175 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -929,7 +925,7 @@
 				)
 			)
 		)
-		(property "Description" "Mounting Hole with connection"
+		(property "Description" "Mounting Hole without connection"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -951,7 +947,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "MountingHole*Pad*"
+		(property "ki_fp_filters" "MountingHole*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -962,9 +958,9 @@
 				)
 			)
 		)
-		(symbol "MountingHole_Pad_0_1"
+		(symbol "MountingHole_0_1"
 			(circle
-				(center 0 1.27)
+				(center 0 0)
 				(radius 1.27)
 				(stroke
 					(width 1.27)
@@ -972,26 +968,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-		)
-		(symbol "MountingHole_Pad_1_1"
-			(pin input line
-				(at 0 -2.54 90)
-				(length 2.54)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 		)
@@ -1942,51 +1918,27 @@
 	(label "RS_PIN3" (at 189.23 140.97 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "058dde64-8ac7-5d4f-aae6-d12895653a16"))
 	(wire (pts (xy 191.77 143.51) (xy 189.23 143.51)) (stroke (width 0) (type default)) (uuid "577fe083-8060-5d34-93c7-da8550dcb341"))
 	(label "RS_PIN1" (at 189.23 143.51 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "8ff17ef2-4245-57f4-b2d4-72c1cbf74d01"))
-	(symbol (lib_id "Mechanical:MountingHole_Pad") (at 236.22 140.97 0) (unit 1) (body_style 1)
+	(symbol (lib_id "Mechanical:MountingHole") (at 236.22 140.97 0) (unit 1) (body_style 1)
 		(exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (dnp no)
 		(uuid "cca85deb-5a4a-5700-baf5-27cb2af46e2d")
 		(property "Reference" "H1" (at 238.76 134.62 0)  (effects (font (size 1.27 1.27))))
-		(property "Value" "M2" (at 238.76 147.32 0)  (effects (font (size 1.27 1.27))))
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad_Via" (at 236.22 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "M3" (at 238.76 147.32 0)  (effects (font (size 1.27 1.27))))
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 236.22 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 236.22 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 236.22 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "3ced5eab-d57c-5827-8ffb-be0bd4bc450a"))
+		
 		(instances (project "Roth RS Interface" (path "/bbb51f1b-aa42-5ff4-817f-69b82a16c0a9" (reference "H1") (unit 1))))
 	)
-	(wire (pts (xy 236.22 143.51) (xy 236.22 146.05)) (stroke (width 0) (type default)) (uuid "c4750058-b843-52ed-8655-adecdb9ec106"))
-	(symbol (lib_id "power:GND") (at 236.22 146.05 0) (unit 1) (body_style 1)
-		(exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files no) (dnp no)
-		(uuid "24043196-61d2-52f7-8991-05d4a00ac0ca")
-		(property "Reference" "#PWR009" (at 238.76 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Value" "GND" (at 238.76 149.86 0)  (effects (font (size 1.27 1.27))))
-		(property "Footprint" "" (at 236.22 146.05 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 236.22 146.05 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "" (at 236.22 146.05 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5baffe4d-e504-5e2f-82a9-63eae5590221"))
-		(instances (project "Roth RS Interface" (path "/bbb51f1b-aa42-5ff4-817f-69b82a16c0a9" (reference "#PWR009") (unit 1))))
-	)
-	(symbol (lib_id "Mechanical:MountingHole_Pad") (at 250.19 140.97 0) (unit 1) (body_style 1)
+	(symbol (lib_id "Mechanical:MountingHole") (at 250.19 140.97 0) (unit 1) (body_style 1)
 		(exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (dnp no)
 		(uuid "2331c5ce-97c5-58ab-9b0f-1db47d1a90c8")
 		(property "Reference" "H2" (at 252.73 134.62 0)  (effects (font (size 1.27 1.27))))
-		(property "Value" "M2" (at 252.73 147.32 0)  (effects (font (size 1.27 1.27))))
-		(property "Footprint" "MountingHole:MountingHole_2.2mm_M2_Pad_Via" (at 250.19 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "M3" (at 252.73 147.32 0)  (effects (font (size 1.27 1.27))))
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 250.19 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 250.19 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 250.19 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "a006f4cb-08bd-51e6-bcdb-65d4911a85de"))
+		
 		(instances (project "Roth RS Interface" (path "/bbb51f1b-aa42-5ff4-817f-69b82a16c0a9" (reference "H2") (unit 1))))
-	)
-	(wire (pts (xy 250.19 143.51) (xy 250.19 146.05)) (stroke (width 0) (type default)) (uuid "1dda7b65-2b67-5d46-ad3f-06ea0a6577a2"))
-	(symbol (lib_id "power:GND") (at 250.19 146.05 0) (unit 1) (body_style 1)
-		(exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files no) (dnp no)
-		(uuid "ce53268e-2411-5109-8eac-7a5f67385ad3")
-		(property "Reference" "#PWR010" (at 252.73 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Value" "GND" (at 252.73 149.86 0)  (effects (font (size 1.27 1.27))))
-		(property "Footprint" "" (at 250.19 146.05 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 250.19 146.05 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "" (at 250.19 146.05 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "3b7c326e-f140-5bee-9ad9-9d70ada863a9"))
-		(instances (project "Roth RS Interface" (path "/bbb51f1b-aa42-5ff4-817f-69b82a16c0a9" (reference "#PWR010") (unit 1))))
 	)
 	(symbol (lib_id "power:PWR_FLAG") (at 40.64 132.08 0) (unit 1) (body_style 1)
 		(exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files no) (dnp no)
@@ -2001,14 +1953,14 @@
 	)
 	(symbol (lib_id "power:GND") (at 40.64 132.08 0) (unit 1) (body_style 1)
 		(exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files no) (dnp no)
-		(uuid "e5b887e6-bd9e-5859-bd6e-88cbe018e538")
-		(property "Reference" "#PWR011" (at 43.18 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(uuid "24043196-61d2-52f7-8991-05d4a00ac0ca")
+		(property "Reference" "#PWR009" (at 43.18 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Value" "GND" (at 43.18 135.89 0)  (effects (font (size 1.27 1.27))))
 		(property "Footprint" "" (at 40.64 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 40.64 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "" (at 40.64 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "f57ba5ae-5718-58bf-bde4-ba4a3968021f"))
-		(instances (project "Roth RS Interface" (path "/bbb51f1b-aa42-5ff4-817f-69b82a16c0a9" (reference "#PWR011") (unit 1))))
+		(pin "1" (uuid "5baffe4d-e504-5e2f-82a9-63eae5590221"))
+		(instances (project "Roth RS Interface" (path "/bbb51f1b-aa42-5ff4-817f-69b82a16c0a9" (reference "#PWR009") (unit 1))))
 	)
 	(text "RJ12 (controller's RS socket)\n1 module -> controller: ~5k pull-up to ~2.8 V in the controller,\n   pulled low to send (open collector Q1). Inverted UART 9600 8N1\n2 GND\n3 controller -> module: inverted UART 9600 8N1, idles low\n4 ~38 ohm to GND, 5 copy of pin 3: not used\n6 driven ~1.4 V by the Roth module, purpose unknown (R5 DNP)" (exclude_from_sim no) (at 20.32 111.76 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "886a7cdb-a3c2-5314-82d0-a125ad13b362"))
 	(text "Firmware: RX = GPIO23 (inverted), TX = GPIO22 (not inverted: Q1 inverts).\nGPIO high -> Q1 on -> pin 1 low. R4 keeps Q1 off while the ESP boots or is unpowered.\nNever drive pin 1 push-pull: 3.3 V would back-feed the controller's 2.8 V.\nPowered by the DevKit's own USB-C; the RS port supplies no power." (exclude_from_sim no) (at 101.6 132.08 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "563a0a5e-c224-5825-859f-c84e01a05c5d"))

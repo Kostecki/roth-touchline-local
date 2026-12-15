@@ -34,6 +34,7 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 | `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `local.yaml` builds the device from the working copy |
 | `hardware/` | KiCad 10 project, with the `Roth_RS` library (DevKit symbol and socket footprint, the RJ12 jack on hand) |
 | `hardware/rj12-fit-test/` | 3D-printable plate (and its generator) for checking the RJ12 footprint against the real jack |
+| `hardware/case/` | Wall-mounted case with a snap-on lid: `build_case.py` builds it in Fusion; STLs for printing (M3 short heat-set inserts, 2 × M3×5) |
 | `scripts/fab.sh` | ERC + DRC (with schematic parity), then gerbers, drill files and a parts list into `fab/` |
 | `fab/` | Order files: `roth-rs-interface-gerbers.zip` for a bare 2-layer PCB, `roth-rs-interface-parts.csv` |
 | `tools/` | `rs_decode.py`: decode a sigrok capture into frames and the controller's ASCII messages |
