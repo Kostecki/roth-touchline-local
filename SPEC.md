@@ -9,7 +9,7 @@ Bus facts this design rests on (measured, see the README and the private notes):
 | 1 | Module → controller data (controller RX) | ~5 kΩ pull-up to ~2.8 V in the controller. The module pulls it low to send. Inverted UART, 9600 8N1 |
 | 2 | GND | Verified against the controller's sensor GND and +5V terminals |
 | 3 | Controller → module data (controller TX) | Inverted UART, 9600 8N1, idles low, highs ~2.8 V. Read directly by an ESP32-C6 through 1 kΩ with 0 CRC errors; an unpowered ESP doesn't load it |
-| 4 | Ground-side, ~38 Ω to pin 2 | Not used |
+| 4 | Ground-side, ~38 Ω to pin 2 | Also tied to GND: the Roth module's 4-wire cable has no pin 2 |
 | 5 | Copy of pin 3 | Not used |
 | 6 | Driven by the module (~1.4 V static), 0 V without it | Purpose unknown; DNP option to drive it |
 
@@ -18,6 +18,7 @@ No supply comes from the RJ12, so the board is powered through the DevKit's own 
 ## Electrical
 
 - **J1**: RJ12 6P6C side-entry PCB jack, tab down, through-hole (the one on hand; it does not match `planning/rj12-drawing.jpg`: body 12.2 × 15 × 14.6 mm, 2.28 mm split pegs 11.72 mm apart, pins 2.04 mm apart in a row, rows 2.5 mm apart, measured and checked with the printed plate in `hardware/rj12-fit-test/`), plugged into the controller with the same cable as the breakout. Footprint `hardware/Roth_RS.pretty/RJ12_6P6C_SideEntry_OnHand`, drawn from those measurements: the near pin row 8.25 mm and the pegs 5.96 mm behind the front face, pin holes 1.0 mm, peg holes 2.2 mm so the split pegs latch. Pad numbers follow the breakout wiring: pad 1 = Yellow, in the far row at the outer end, opposite Orange (pad 6) at the other end of the near row. Checked against the breakout jack: seen from below with the opening at the top, Yellow is bottom right and Orange top left.
+- **Ground (pins 2 and 4)**: both tied to GND, so two cables work. The WiFi module's own cable only has pins 1, 3, 4 and 6 and grounds through pin 4; the 6-wire bench cable has both. At ~0.55 mA, pin 4's ~38 Ω shifts the level by about 0.02 V. Both cables are straight (pin 1 to pin 1); a reversed cable would put GND on the controller's data output.
 - **Receive (pin 3)**: J1.3 → R1 (1 kΩ) → GPIO.
   - 1 kΩ is what the bench C6 runs on (0 CRC errors). Checked that an unpowered ESP doesn't load the line: with the WiFi module running, pin 3 read 0.80–0.85 V both with the unpowered C6 connected through 1 kΩ and with it disconnected.
 - **Transmit (pin 1)**: open-collector. Q1 **2N3904** (TO-92, on hand), emitter to GND, collector → R2 (100 Ω) → JP1 → J1.1.

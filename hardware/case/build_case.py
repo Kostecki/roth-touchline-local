@@ -24,9 +24,13 @@ DK_TOP = 18.0  # board top to the top of the DevKit in its female headers (measu
 ANT = 6.35  # DevKit antenna overhang past the board's top edge (y -50)
 TAIL = 2.0  # THT leads below the PCB
 HOLES = [(146.5, -53.5), (113.7, -96.5)]  # H1, H2 (M3, 3.2 mm)
-USB_X = 120.93  # the DevKit's USB port, at the cable edge (Espressif's STEP model); the UART port at 106.47 stays covered
-USB_ZC = PCB_T + 14.0  # port centre, measured from the underside of the female headers
-PLUG_W, PLUG_H = 12.6, 6.8  # pocket for the cable's overmould, as on the smart relay
+USB_X = 121.23  # the DevKit's USB port, at the cable edge: 120.93 in Espressif's STEP model, ~121.4 on the test print; the UART port (106.47) stays covered
+USB_ZC = PCB_T + 15.0  # port centre above the board: ~15.2 on the test print, 14.65 in the STEP model on 8.5 mm headers
+USB_W, USB_H, USB_GAP = 8.94, 3.31, 0.2  # the port's metal shell, and the gap around it
+PLUG_W, PLUG_H = 13.2, 7.2  # pocket for the cable's overmould (at most 12.35 x 6.5 by the USB-C spec), with room for tolerances
+# The slot sits in a thin web at the bottom of the pocket, so the overmould gets close enough to the
+# port for the plug to seat. The web reaches slightly into the cavity; the port's face is at y -101.8.
+WEB_IN, WEB_T = 0.2, 0.6
 JACK_X, JACK_W, JACK_H = 138.2, 12.2, 14.6  # RJ12 body: centre, width, height above the board
 JACK_GAP = 0.3  # around the jack, also under it: its front 2.2 mm overhangs the board and ends flush with the case
 REST = [(101.5, -100.5), (148.5, -100.5), (113.7, -51.2), (130.0, -51.2)]  # where the underside has no leads
@@ -59,11 +63,13 @@ KEY = 6.0  # the right lip stops this much shorter at the antenna end, so the li
 # Looks
 CORNER_R = 4.0  # vertical outside corners
 TOP_R, BOTTOM_R = 1.5, 1.0  # lid top edge; base bottom edge (on the bed, so keep it small)
-SEAM = 0.4  # chamfer on both halves at the parting line
-SLOT_R = 1.5  # opening corners
+SEAM = 0.4  # chamfer on both halves at the parting line, and around the RJ12 cutout
+SLOT_R, POCKET_R = 1.5, 2.5  # USB slot and plug pocket corners
 
 # Dummy PCB holes, oversize because printed holes shrink
-DUMMY_HEADER, DUMMY_JACK_PIN, DUMMY_PEG, DUMMY_M3 = 1.3, 1.2, 2.6, 3.4
+DUMMY_HEADER, DUMMY_JACK_PIN, DUMMY_PEG = 1.3, 1.2, 2.6
+# Pegs in place of the M3 holes: they drop into the standoffs' empty insert holes. Print it top down.
+DUMMY_POST_D, DUMMY_POST_L, DUMMY_POST_CHAMFER = 3.6, 3.0, 0.5
 
 # Derived
 STANDOFF = TAIL + STANDOFF_EXTRA
@@ -72,7 +78,7 @@ IY0, IY1 = Y0 - FRONT_CLR, Y1 + ANT + 0.65  # cavity: the antenna fits inside
 OX0, OX1, OY0, OY1 = IX0 - WALL, IX1 + WALL, IY0 - WALL, IY1 + WALL  # outside
 Z_FLOOR_IN = -STANDOFF
 Z_BOT = Z_FLOOR_IN - FLOOR
-Z_SPLIT = PCB_T  # board top: the RJ12 notch opens from the lid's edge
+Z_SPLIT = PCB_T - JACK_GAP  # just below the board's top, so the overhanging RJ12 clears the base's wall
 Z_ROOF_IN = PCB_T + DK_TOP + HEADROOM
 Z_TOP = Z_ROOF_IN + ROOF
 CX, CY = (X0 + X1) / 2, (IY0 + IY1) / 2
@@ -212,9 +218,6 @@ def build_base(comp):
     for face, out in ((IX0 - LIP_T, -1), (IX1 + LIP_T, 1)):
         prism_y(comp, body, JOIN, snap_profile(face + out * -0.01, out, SNAP + 0.01, 0.0),
                 CY - SNAP_LEN / 2, CY + SNAP_LEN / 2)
-    # The jack passes over the cable wall: keep it from resting there.
-    box(comp, body, CUT, JACK_X - JACK_W / 2 - JACK_GAP, OY0 - 1, JACK_X + JACK_W / 2 + JACK_GAP, IY0 + 0.1,
-        Z_SPLIT - JACK_GAP, Z_SPLIT + 1)
     # Pry slots under the lid's edge, beside each snap; the lip's inner 0.8 mm stays.
     box(comp, body, CUT, OX0 - 1, CY - PRY_W / 2, IX0 - LIP_T, CY + PRY_W / 2, Z_SPLIT - PRY_H, Z_SPLIT + 1)
     box(comp, body, CUT, IX1 + LIP_T, CY - PRY_W / 2, OX1 + 1, CY + PRY_W / 2, Z_SPLIT - PRY_H, Z_SPLIT + 1)
@@ -235,11 +238,25 @@ def build_lid(comp):
     for face, out in ((IX0 - LIP_T - FIT, -1), (IX1 + LIP_T + FIT, 1)):
         prism_y(comp, body, CUT, snap_profile(face - out * 0.01, out, SNAP + 0.1 - FIT, 0.1),
                 CY - SNAP_LEN / 2 - 1, CY + SNAP_LEN / 2 + 1)
-    # Cable end: a notch for the RJ12 up from the lid's edge, and a window for the USB port's plug.
+    # Cable end: a notch for the RJ12 up from the lid's edge, and for the USB port a slot in a
+    # plug pocket, like the smart relay's.
     box(comp, body, CUT, JACK_X - JACK_W / 2 - JACK_GAP, OY0 - 1, JACK_X + JACK_W / 2 + JACK_GAP, IY0 + 1,
-        Z_SPLIT - 1, Z_SPLIT + JACK_H + JACK_GAP)
-    rect_y(comp, body, CUT, USB_X - PLUG_W / 2, USB_ZC - PLUG_H / 2,
-           USB_X + PLUG_W / 2, USB_ZC + PLUG_H / 2, SLOT_R, OY0 - 1, IY0 + 1)
+        Z_SPLIT - 1, PCB_T + JACK_H + JACK_GAP)
+    rim = adsk.core.ObjectCollection.create()
+    for edge in body.edges:
+        bb = edge.boundingBox
+        if (abs(bb.minPoint.y - cm(OY0)) < 1e-4 and abs(bb.maxPoint.y - cm(OY0)) < 1e-4
+                and bb.minPoint.x > cm(JACK_X - JACK_W / 2 - JACK_GAP) - 1e-4
+                and bb.maxPoint.x < cm(JACK_X + JACK_W / 2 + JACK_GAP) + 1e-4):
+            rim.add(edge)
+    chamfer(comp, rim, SEAM)  # the cutout's two sides and top
+    pw, ph = PLUG_W / 2, PLUG_H / 2
+    sw, sh = USB_W / 2 + USB_GAP, USB_H / 2 + USB_GAP
+    web_y = IY0 + WEB_IN - WEB_T
+    rect_y(comp, body, JOIN, USB_X - pw - 1, USB_ZC - ph - 1, USB_X + pw + 1, USB_ZC + ph + 1, POCKET_R,
+           IY0 - 0.01, IY0 + WEB_IN)
+    rect_y(comp, body, CUT, USB_X - pw, USB_ZC - ph, USB_X + pw, USB_ZC + ph, POCKET_R, OY0 - 1, web_y)
+    rect_y(comp, body, CUT, USB_X - sw, USB_ZC - sh, USB_X + sw, USB_ZC + sh, SLOT_R, OY0 - 1, IY0 + 1)
     return body
 
 
@@ -249,9 +266,11 @@ def build_dummy(comp):
     holes = [(x, HEADER_Y1 - PITCH * i, DUMMY_HEADER) for x in HEADER_ROWS_X for i in range(16)]
     holes += [(J1_X + dx, J1_Y - dy, DUMMY_JACK_PIN) for dx, dy in J1_PINS]
     holes += [(J1_X + dx, J1_Y - dy, DUMMY_PEG) for dx, dy in J1_PEGS]
-    holes += [(x, y, DUMMY_M3) for x, y in HOLES]
     for x, y, d in holes:
         cylinder(comp, body, CUT, x, y, d, -0.1, PCB_T + 0.1)
+    for x, y in HOLES:
+        cylinder(comp, body, JOIN, x, y, DUMMY_POST_D, -DUMMY_POST_L, 0.01)
+    chamfer(comp, edges_at_z(body, -DUMMY_POST_L), DUMMY_POST_CHAMFER)
     return body
 
 
