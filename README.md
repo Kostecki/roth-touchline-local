@@ -1,44 +1,46 @@
 # Roth Touchline SL — local control
 
-Gives the Roth Touchline SL underfloor heating a local readout and control path in Home Assistant, independent of Roth's cloud. The stock `touchline_sl` integration is cloud-only: when Roth's portal is down, every `climate.*` zone goes `unavailable` and room temperatures are visible only on the physical thermostats.
+Gives the Roth Touchline SL underfloor heating local readout and control in Home Assistant, independent of Roth's cloud. The stock `touchline_sl` integration is cloud-only: when Roth's portal is down, every `climate.*` zone goes `unavailable` and room temperatures are visible only on the physical thermostats.
 
-The plan is an ESP32 running ESPHome that taps the **RS (RJ12) bus** between the controller and its WiFi internet module, decodes the frames (room temps, setpoints) and exposes a climate entity per zone over Thread — the same stack as [hood-automation](https://github.com/Kostecki/hood-automation) and [smart-usb-relay](https://github.com/Kostecki/smart-usb-relay).
-
-The tap is **passive first**: listen-only alongside the stock WiFi module, with nothing cut and nothing driving the bus. The end goal is to **replace** the Roth WiFi module with the ESP, which then answers the controller itself and can also write setpoints. The Roth cloud and app go away at that point.
+An ESP32 running ESPHome **replaces the Roth WiFi internet module**. It plugs into the controller's RS (RJ12) socket, answers the controller as its internet module, and exposes a climate entity per zone over Thread — the same stack as [hood-automation](https://github.com/Kostecki/hood-automation) and [smart-usb-relay](https://github.com/Kostecki/smart-usb-relay). The Roth cloud and app go away with the module.
 
 ## Status
 
-- **Tap point confirmed.** The controller's two RS sockets are the same bus: the WiFi module works from either one. The spare socket can be tapped with a plain RJ12 6P6C cable, with nothing cut.
-- **Module web page: dead end.** It's cloud-only by design, with no local login or API.
-- **Next:** measure the socket's pins with a multimeter, then make a logic-analyser capture while changing a setpoint.
+- **Working on the bench** (ESP32-C6 DevKit on a breadboard): the controller accepts the ESP as its internet module, dumps every zone to it after each connect, and takes setpoint writes. An overnight run answered ~615,000 frames without a miss, a reconnect or a CRC error.
+- **Firmware** (`firmware/`): one climate entity per zone (temperature, setpoint, heating/idle, humidity), plus temperature, setpoint, humidity, battery and heating entities.
+- **Next:** the PCB (`SPEC.md`), then a printed case.
 
-See `planning/roth-project-notes.md` (private) for the full findings, shopping list and bring-up plan.
+## How it works
 
-### Protocol: what is confirmed and what is assumed
+Everything below is confirmed by logic-analyser captures on this controller (Softline Controller 8 ch master, L-11, firmware 1.0.4) and by the ESP taking the module's place.
 
-These are best guesses taken from [agirilovich/Tech_RS-mqtt-gateway](https://github.com/agirilovich/Tech_RS-mqtt-gateway). That project reads a **different but related** TECH controller (a boiler controller with a GSM module, not the L-series). TECH protocols vary by model, so each point is a guess until it is marked as confirmed on this controller.
+- **Electrical:** single-ended serial, not RS485, 9600 8N1, inverted. RJ12 pin 2 is GND. Pin 3 carries controller → module (pin 5 is a copy). Pin 1 carries module → controller: a ~5 kΩ pull-up to ~2.8 V inside the controller, pulled low to send, so the ESP drives it through an open-collector transistor. The port supplies no power.
+- **Framing:** `02 26`, the address `FF F4` (internet module), data blocks, `02 18`, CRC-16/MCRF4XX over the bytes before `02 18`. The framing family matches [agirilovich/Tech_RS-mqtt-gateway](https://github.com/agirilovich/Tech_RS-mqtt-gateway), which reads a different TECH controller.
+- **Link:** the controller is the master. It sends a frame every ~30 ms and the module answers each one. Every frame carries the sender's data and an acknowledgement of the other side's last message, with running byte counts. Messages are a header (class and length) followed by fragments.
+- **Start-up:** with no module answering, the controller probes every 3 s. The module answers with a hello and a status message. The controller then sends `<INIT|6|1|ROTH>` and dumps its state as text messages: `<SU|…>` (system), `<MI|…>` (menus) and `<LISTWY|…>` (zones).
+- **Zones:** objects `id,parent,type,fields`. Type 101 is a zone's state (temperature, setpoint, heating, signal, battery, humidity), type 102 its writeable setpoint object, type 200 its name. After the dump, the controller sends a zone's type-101 object whenever it changes.
+- **Setpoint write:** the module sends `<X|1.2.13|<102 id>,<mode>,0,<setpoint×10>,0>`. The wireless thermostats pick up the new setpoint a few minutes later.
 
-- **RJ12 pinout:** 1 = data module→controller, 2 + 4 = GND, 3 = data controller→module, 5 + 6 = supply (~15 V there; may be absent here because the module is USB-powered). The pin numbering's orientation isn't stated, so confirm it with the meter.
-- **Electrical (confirmed by capture 2026-12-14):** single-ended serial, not RS485, all lines under 2 V. GND is pin 2. One direction on pin 1, the other on pin 3 (pin 5 carries a copy of pin 3). 9600 baud, decodes with inverted polarity.
-- **Framing (confirmed by capture 2026-12-14):** same family as the reference project. Frames start with `02 26`, then the address `FF F4` (internet module), then data blocks, and end with `02 18` + CRC-16 (init `0xFFFF`, reflected poly `0x8408`, over the bytes before `02 18`). Where the L-11 keeps zone temperatures and setpoints is still unknown, and will be found by capture.
-- **Listen only.** That gateway acts as a bus device and ACKs every frame. This one must not, because the stock WiFi module is already on the bus.
+## Open questions
+
+- **Would this work on a controller that has never had a WiFi module?** The ESP replays the existing module's hello and status bytes, including its MAC address and a `4148` value, and this controller accepted them without a registration. A new controller might need its Internet module setting switched on, might ignore an unregistered module, or might not accept another module's identity. The manual's registration step (controller: Fitters menu → Internet module → Registration, and confirm on the module) has never been captured on the bus. To find out: capture a registration with the real module while the ESP only listens, then have the ESP do it.
+- Several fields are not understood: the status records the module sends, the `6100` in setpoint objects, and the 102 object's mode values other than 3.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `planning/` | Private: findings, shopping list, bring-up plan, photos, manual (gitignored) |
-| `captures/` | Logic-analyser captures of the RS bus (gitignored) |
+| `SPEC.md` | PCB design (draft): RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, MODULE/LISTEN jumper |
+| `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `roth-touchline-c6.yaml` is the bench device |
+| `hardware/` | KiCad library (footprint for the RJ12 jack on hand) |
 | `tools/` | `rs_decode.py`: decode a sigrok capture into frames and the controller's ASCII messages |
-| `firmware/` | ESPHome package (added once the electrical interface is measured) |
-| `homeassistant/` | Any helper automations/templates on top of the climate entities |
+| `planning/` | Private: findings, measurements, photos, manual (gitignored) |
+| `captures/` | Logic-analyser captures of the RS bus (gitignored) |
 
-## How it will connect
+## How it connects
 
 ```
-room thermostats ──868 MHz──> Softline 8ch controller (L-11) ──RJ12 "RS"──> Roth WiFi module ──WiFi──> Roth cloud
-                                        │  (two RS ports; one spare)
-                                        └──RJ12 "RS" tap──> [ESP32 / ESPHome] ──Thread──> Home Assistant
+room thermostats ──868 MHz──> Softline 8ch controller (L-11) ──RJ12 "RS"──> [ESP32 / ESPHome] ──Thread──> Home Assistant
 ```
 
-The tap goes in the **spare RS socket**. The socket-swap test confirmed both sockets are the same bus. An inline Y-tap on the module's cable remains the fallback if the spare socket ever turns out to behave differently.
+The controller has two RS sockets on the same bus; the ESP takes the Roth WiFi module's place in either one. Only one module may answer the controller: with the Roth module plugged in as well, set the ESP to listen-only (the PCB's JP1 jumper in LISTEN).
