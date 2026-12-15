@@ -46,8 +46,9 @@ LIP_INSET = 3.0  # lips stop short of the rounded corners, where the skirt would
 # Snap ridge on each long lip. It catches by SNAP - FIT. Gentle top flank to slide on, steep bottom
 # flank to hold.
 SNAP, SNAP_LEN = 0.5, 30.0
-SNAP_UP, SNAP_DOWN = 1.0, 0.4  # flank heights above/below the ridge's peak
-PRY_W, PRY_H = 10.0, 1.2  # notch in the lid's edge at the antenna end, to get a fingernail in
+SNAP_UP, SNAP_DOWN = 1.0, 0.6  # flank heights above/below the ridge's peak (0.4 was very hard to pull off)
+PRY_W, PRY_H = 10.0, 1.5  # slot in the base's edge at each snap: a screwdriver levers the lid off there
+KEY = 6.0  # the right lip stops this much shorter at the antenna end, so the lid only fits one way round
 
 # Looks
 CORNER_R = 4.0  # vertical outside corners
@@ -190,7 +191,7 @@ def build_base(comp):
     # Lip on the long (left and right) walls only: the cable end has the openings.
     ly0, ly1 = IY0 + LIP_INSET, IY1 - LIP_INSET
     box(comp, body, JOIN, IX0 - LIP_T, ly0, IX0 + 0.01, ly1, Z_SPLIT - 0.01, Z_SPLIT + LIP_H)
-    box(comp, body, JOIN, IX1 - 0.01, ly0, IX1 + LIP_T, ly1, Z_SPLIT - 0.01, Z_SPLIT + LIP_H)
+    box(comp, body, JOIN, IX1 - 0.01, ly0, IX1 + LIP_T, ly1 - KEY, Z_SPLIT - 0.01, Z_SPLIT + LIP_H)
     box(comp, body, CUT, IX0, IY0, IX1, IY1, Z_FLOOR_IN, Z_SPLIT + LIP_H + 1)
     for x, y in HOLES:
         cylinder(comp, body, JOIN, x, y, POST_D, Z_FLOOR_IN - 0.01, 0)
@@ -202,6 +203,9 @@ def build_base(comp):
     for face, out in ((IX0 - LIP_T, -1), (IX1 + LIP_T, 1)):
         prism_y(comp, body, JOIN, snap_profile(face + out * -0.01, out, SNAP + 0.01, 0.0),
                 CY - SNAP_LEN / 2, CY + SNAP_LEN / 2)
+    # Pry slots under the lid's edge, beside each snap; the lip's inner 0.8 mm stays.
+    box(comp, body, CUT, OX0 - 1, CY - PRY_W / 2, IX0 - LIP_T, CY + PRY_W / 2, Z_SPLIT - PRY_H, Z_SPLIT + 1)
+    box(comp, body, CUT, IX1 + LIP_T, CY - PRY_W / 2, OX1 + 1, CY + PRY_W / 2, Z_SPLIT - PRY_H, Z_SPLIT + 1)
     return body
 
 
@@ -215,7 +219,7 @@ def build_lid(comp):
     ry0, ry1 = IY0 + LIP_INSET - FIT, IY1 - LIP_INSET + FIT
     rz = Z_SPLIT + LIP_H + FIT
     box(comp, body, CUT, IX0 - LIP_T - FIT, ry0, IX0 + 0.01, ry1, Z_SPLIT - 1, rz)
-    box(comp, body, CUT, IX1 - 0.01, ry0, IX1 + LIP_T + FIT, ry1, Z_SPLIT - 1, rz)
+    box(comp, body, CUT, IX1 - 0.01, ry0, IX1 + LIP_T + FIT, ry1 - KEY, Z_SPLIT - 1, rz)
     for face, out in ((IX0 - LIP_T - FIT, -1), (IX1 + LIP_T + FIT, 1)):
         prism_y(comp, body, CUT, snap_profile(face - out * 0.01, out, SNAP + 0.1 - FIT, 0.1),
                 CY - SNAP_LEN / 2 - 1, CY + SNAP_LEN / 2 + 1)
@@ -224,7 +228,6 @@ def build_lid(comp):
         Z_SPLIT - 1, Z_SPLIT + JACK_H + JACK_GAP)
     rect_y(comp, body, CUT, min(USB_X) - PLUG_W / 2, USB_ZC - PLUG_H / 2,
            max(USB_X) + PLUG_W / 2, USB_ZC + PLUG_H / 2, SLOT_R, OY0 - 1, IY0 + 1)
-    box(comp, body, CUT, CX - PRY_W / 2, IY1 - 1, CX + PRY_W / 2, OY1 + 1, Z_SPLIT - 1, Z_SPLIT + PRY_H)
     return body
 
 
