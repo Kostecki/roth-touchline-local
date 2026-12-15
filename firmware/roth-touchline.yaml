@@ -8,18 +8,21 @@
 #   RJ12 pin 1 (module -> controller) -- 2N3904 collector; emitter GND; base --10 kΩ-- ${tx_pin}
 #   RJ12 pin 2 (GND)                  --------- GND
 #
-# A package: a device file sets the substitutions below and includes this file
-# (see roth-touchline-c6.yaml):
+# A package: a device file sets the substitutions below and pulls this file from GitHub
+# (see the README), or includes it locally (roth-touchline-c6.yaml).
 #   name, friendly_name   device name
 #   api_key               API encryption key (also encrypts OTA)
 #   thread_tlv            the Thread dataset TLV
+# Defaults for the board (ESP32-C6-DevKitC-1 v1.2), override only for other wiring:
 #   variant, flash_size   the board
 #   rx_pin                GPIO wired to RJ12 pin 3. Not a pin shared with an onboard USB-UART
 #                         chip (on the C6-DevKitC-1 that rules out GPIO16/17).
 #   tx_pin                GPIO driving the transistor on RJ12 pin 1
 substitutions:
-  variant: esp32h2
-  flash_size: 4MB
+  variant: esp32c6
+  flash_size: 8MB # ESP32-C6-WROOM-1-N8
+  rx_pin: GPIO23 # J3 pin 5 on the DevKit
+  tx_pin: GPIO22 # J3 pin 6
   log_level: INFO
 
 esphome:
@@ -66,10 +69,15 @@ ota:
   - platform: esphome
     encryption: {} # reuses the api encryption key
 
+# From GitHub, so the package also builds in the ESPHome dashboard. roth-touchline-c6.yaml
+# adds the working copy after it, which takes precedence (the last source listed wins).
 external_components:
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/Kostecki/roth-touchline-local
+      ref: main
+      path: firmware/components
+    refresh: 0s # fetch the latest main on every build
     components: [roth_rs]
 
 uart:

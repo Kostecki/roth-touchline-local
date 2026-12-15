@@ -31,11 +31,40 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 | Path | What |
 |---|---|
 | `SPEC.md` | PCB design (draft): RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, MODULE/LISTEN jumper |
-| `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `roth-touchline-c6.yaml` is the bench device |
+| `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `roth-touchline-c6.yaml` builds the device from the working copy |
 | `hardware/` | KiCad library (footprint for the RJ12 jack on hand) |
 | `tools/` | `rs_decode.py`: decode a sigrok capture into frames and the controller's ASCII messages |
 | `planning/` | Private: findings, measurements, photos, manual (gitignored) |
 | `captures/` | Logic-analyser captures of the RS bus (gitignored) |
+
+## Firmware
+
+`firmware/roth-touchline.yaml` is an ESPHome package (ESPHome 2026.10.0 or newer) for an ESP32-C6-DevKitC-1 with RX on GPIO23 and TX on GPIO22. The ESPHome dashboard pulls it, and the `roth_rs` component, from GitHub, so changes pushed to `main` reach the device the next time you press **Install** there.
+
+1. In the dashboard's **Secrets**, add `thread_tlv` and an API key, `roth_touchline_api_key` (`openssl rand -base64 32`; it also encrypts OTA). For a device that's already in Home Assistant, reuse its current key, or Home Assistant loses the connection until you enter the new one. `firmware/secrets.example.yaml` explains how to get the Thread TLV.
+2. Create a new device, skip the Wi-Fi questions, and replace its YAML with:
+
+   ```yaml
+   substitutions:
+     name: roth-touchline
+     friendly_name: Gulvvarme
+     api_key: !secret roth_touchline_api_key
+     thread_tlv: !secret thread_tlv
+
+   packages:
+     roth_touchline:
+       url: https://github.com/Kostecki/roth-touchline-local
+       files: [firmware/roth-touchline.yaml]
+       ref: main
+       refresh: 0s # fetch the latest main on every build
+   ```
+
+   Other wiring: override `rx_pin`, `tx_pin`, `variant` and `flash_size` in `substitutions`.
+3. Flash the DevKit over its **USB** port (not UART): **Install → Plug into this computer** (Chrome or Edge). It joins your Thread network as a router and Home Assistant discovers it. Later updates: **Install → Wirelessly**.
+
+To build from a local checkout instead, including uncommitted changes: copy `firmware/secrets.example.yaml` to `firmware/secrets.yaml`, fill it in, then `uvx esphome run firmware/roth-touchline-c6.yaml`.
+
+Entities: a device per room (Soveværelse, Kontor, Entre, Badeværelse, Stue), each in its area, with a thermostat and Temperature, Setpoint, Humidity, Battery and Heating; on the main device, Uptime, Bus frames, Bus CRC errors and Restart. The rooms and their zone ids are in `roth-touchline.yaml`.
 
 ## How it connects
 
