@@ -24,22 +24,22 @@ DK_TOP = 18.0  # board top to the top of the DevKit in its female headers (measu
 ANT = 6.35  # DevKit antenna overhang past the board's top edge (y -50)
 TAIL = 2.0  # THT leads below the PCB
 HOLES = [(146.5, -53.5), (113.7, -96.5)]  # H1, H2 (M3, 3.2 mm)
-USB_X = (108.3, 119.1)  # the DevKit's UART and USB ports, on its end at the cable edge (Espressif's STEP model: 106.47, 120.93)
+USB_X = 120.93  # the DevKit's USB port, at the cable edge (Espressif's STEP model); the UART port at 106.47 stays covered
 USB_ZC = PCB_T + 14.0  # port centre, measured from the underside of the female headers
 PLUG_W, PLUG_H = 12.6, 6.8  # pocket for the cable's overmould, as on the smart relay
 JACK_X, JACK_W, JACK_H = 138.2, 12.2, 14.6  # RJ12 body: centre, width, height above the board
-JACK_GAP = 0.3
+JACK_GAP = 0.3  # around the jack, also under it: its front 2.2 mm overhangs the board and ends flush with the case
 REST = [(101.5, -100.5), (148.5, -100.5), (113.7, -51.2), (130.0, -51.2)]  # where the underside has no leads
 WALL_SCREWS = [(113.7, -62.0), (113.7, -86.0)]  # under the DevKit, between its header rows
 HEADER_ROWS_X, HEADER_Y1, PITCH = (102.27, 125.13), -51.575, 2.54  # DevKit socket, pin 1 at the antenna end
-J1_X, J1_Y = 135.025, -91.25  # RJ12 footprint origin (far pin row)
+J1_X, J1_Y = 135.025, -93.45  # RJ12 footprint origin (far pin row)
 J1_PINS = [(5.725 - 1.02 * i, 2.5 * (i % 2)) for i in range(6)]  # (x, y down) from the origin, as in KiCad
 J1_PEGS = [(-2.685, 4.79), (9.035, 4.79)]
 
 # Print (FDM, 0.4 mm nozzle)
 WALL, FLOOR, ROOF = 2.0, 2.0, 1.6
 CLR = 0.5  # board to inner wall (sides)
-FRONT_CLR = 0.2  # the RJ12's front face against the cable wall
+FRONT_CLR = 0.2  # board edge to the cable wall; with WALL it must add up to the RJ12's 2.2 mm overhang
 HEADROOM = 2.5  # above the DevKit
 STANDOFF_EXTRA = 1.5  # below the tails; leaves room for the wall screws' pan heads (~2.8 mm)
 # CNC Kitchen M3 short heat-set insert: 3.0 long, 4.6 OD, 4.0 mm hole, 1.6 mm minimum wall
@@ -212,6 +212,9 @@ def build_base(comp):
     for face, out in ((IX0 - LIP_T, -1), (IX1 + LIP_T, 1)):
         prism_y(comp, body, JOIN, snap_profile(face + out * -0.01, out, SNAP + 0.01, 0.0),
                 CY - SNAP_LEN / 2, CY + SNAP_LEN / 2)
+    # The jack passes over the cable wall: keep it from resting there.
+    box(comp, body, CUT, JACK_X - JACK_W / 2 - JACK_GAP, OY0 - 1, JACK_X + JACK_W / 2 + JACK_GAP, IY0 + 0.1,
+        Z_SPLIT - JACK_GAP, Z_SPLIT + 1)
     # Pry slots under the lid's edge, beside each snap; the lip's inner 0.8 mm stays.
     box(comp, body, CUT, OX0 - 1, CY - PRY_W / 2, IX0 - LIP_T, CY + PRY_W / 2, Z_SPLIT - PRY_H, Z_SPLIT + 1)
     box(comp, body, CUT, IX1 + LIP_T, CY - PRY_W / 2, OX1 + 1, CY + PRY_W / 2, Z_SPLIT - PRY_H, Z_SPLIT + 1)
@@ -232,11 +235,11 @@ def build_lid(comp):
     for face, out in ((IX0 - LIP_T - FIT, -1), (IX1 + LIP_T + FIT, 1)):
         prism_y(comp, body, CUT, snap_profile(face - out * 0.01, out, SNAP + 0.1 - FIT, 0.1),
                 CY - SNAP_LEN / 2 - 1, CY + SNAP_LEN / 2 + 1)
-    # Cable end: a notch for the RJ12 up from the lid's edge, and a window for the USB-C plugs.
+    # Cable end: a notch for the RJ12 up from the lid's edge, and a window for the USB port's plug.
     box(comp, body, CUT, JACK_X - JACK_W / 2 - JACK_GAP, OY0 - 1, JACK_X + JACK_W / 2 + JACK_GAP, IY0 + 1,
         Z_SPLIT - 1, Z_SPLIT + JACK_H + JACK_GAP)
-    rect_y(comp, body, CUT, min(USB_X) - PLUG_W / 2, USB_ZC - PLUG_H / 2,
-           max(USB_X) + PLUG_W / 2, USB_ZC + PLUG_H / 2, SLOT_R, OY0 - 1, IY0 + 1)
+    rect_y(comp, body, CUT, USB_X - PLUG_W / 2, USB_ZC - PLUG_H / 2,
+           USB_X + PLUG_W / 2, USB_ZC + PLUG_H / 2, SLOT_R, OY0 - 1, IY0 + 1)
     return body
 
 
