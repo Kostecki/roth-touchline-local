@@ -33,6 +33,7 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 | `SPEC.md` | PCB design: RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, CONTROL/LISTEN jumper |
 | `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `local.yaml` builds the device from the working copy |
 | `hardware/` | KiCad 10 project, with the `Roth_RS` library (DevKit symbol and socket footprint, the RJ12 jack on hand) |
+| `hardware/rj12-fit-test/` | 3D-printable plate (and its generator) for checking the RJ12 footprint against the real jack |
 | `scripts/fab.sh` | ERC + DRC (with schematic parity), then gerbers, drill files and a parts list into `fab/` |
 | `fab/` | Order files: `roth-rs-interface-gerbers.zip` for a bare 2-layer PCB, `roth-rs-interface-parts.csv` |
 | `tools/` | `rs_decode.py`: decode a sigrok capture into frames and the controller's ASCII messages |
