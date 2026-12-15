@@ -12,6 +12,8 @@
 # cables pointing down), then
 # press the heat-set inserts into the standoffs, screw the board on (2 x M3x5 through H1/H2), then
 # snap the lid on.
+# The "Dummy PCB" component is a printable stand-in for the board (same outline, holes at the pad
+# positions, drawn oversize for FDM): plug the DevKit and the RJ12 into it to test cables in the case.
 import adsk.core
 import adsk.fusion
 
@@ -22,13 +24,17 @@ DK_TOP = 18.0  # board top to the top of the DevKit in its female headers (measu
 ANT = 6.35  # DevKit antenna overhang past the board's top edge (y -50)
 TAIL = 2.0  # THT leads below the PCB
 HOLES = [(146.5, -53.5), (113.7, -96.5)]  # H1, H2 (M3, 3.2 mm)
-USB_X = (108.3, 119.1)  # the DevKit's UART and USB ports, on its end at the cable edge
+USB_X = (108.3, 119.1)  # the DevKit's UART and USB ports, on its end at the cable edge (Espressif's STEP model: 106.47, 120.93)
 USB_ZC = PCB_T + 14.0  # port centre, measured from the underside of the female headers
 PLUG_W, PLUG_H = 12.6, 6.8  # pocket for the cable's overmould, as on the smart relay
 JACK_X, JACK_W, JACK_H = 138.2, 12.2, 14.6  # RJ12 body: centre, width, height above the board
 JACK_GAP = 0.3
 REST = [(101.5, -100.5), (148.5, -100.5), (113.7, -51.2), (130.0, -51.2)]  # where the underside has no leads
 WALL_SCREWS = [(113.7, -62.0), (113.7, -86.0)]  # under the DevKit, between its header rows
+HEADER_ROWS_X, HEADER_Y1, PITCH = (102.27, 125.13), -51.575, 2.54  # DevKit socket, pin 1 at the antenna end
+J1_X, J1_Y = 135.025, -91.25  # RJ12 footprint origin (far pin row)
+J1_PINS = [(5.725 - 1.02 * i, 2.5 * (i % 2)) for i in range(6)]  # (x, y down) from the origin, as in KiCad
+J1_PEGS = [(-2.685, 4.79), (9.035, 4.79)]
 
 # Print (FDM, 0.4 mm nozzle)
 WALL, FLOOR, ROOF = 2.0, 2.0, 1.6
@@ -55,6 +61,9 @@ CORNER_R = 4.0  # vertical outside corners
 TOP_R, BOTTOM_R = 1.5, 1.0  # lid top edge; base bottom edge (on the bed, so keep it small)
 SEAM = 0.4  # chamfer on both halves at the parting line
 SLOT_R = 1.5  # opening corners
+
+# Dummy PCB holes, oversize because printed holes shrink
+DUMMY_HEADER, DUMMY_JACK_PIN, DUMMY_PEG, DUMMY_M3 = 1.3, 1.2, 2.6, 3.4
 
 # Derived
 STANDOFF = TAIL + STANDOFF_EXTRA
@@ -231,6 +240,18 @@ def build_lid(comp):
     return body
 
 
+def build_dummy(comp):
+    body = box(comp, None, NEW, X0, Y0, X1, Y1, 0, PCB_T)
+    body.name = "Dummy PCB"
+    holes = [(x, HEADER_Y1 - PITCH * i, DUMMY_HEADER) for x in HEADER_ROWS_X for i in range(16)]
+    holes += [(J1_X + dx, J1_Y - dy, DUMMY_JACK_PIN) for dx, dy in J1_PINS]
+    holes += [(J1_X + dx, J1_Y - dy, DUMMY_PEG) for dx, dy in J1_PEGS]
+    holes += [(x, y, DUMMY_M3) for x, y in HOLES]
+    for x, y, d in holes:
+        cylinder(comp, body, CUT, x, y, d, -0.1, PCB_T + 0.1)
+    return body
+
+
 def run(_context: str):
     app = adsk.core.Application.get()
     design = adsk.fusion.Design.cast(app.activeProduct)
@@ -238,10 +259,10 @@ def run(_context: str):
         design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType  # two components
     root = design.rootComponent
     for occ in list(root.occurrences):
-        if occ.component.name in ("Case base", "Case lid"):
+        if occ.component.name in ("Case base", "Case lid", "Dummy PCB"):
             occ.deleteMe()
     results = {}
-    for name, build in (("Case base", build_base), ("Case lid", build_lid)):
+    for name, build in (("Case base", build_base), ("Case lid", build_lid), ("Dummy PCB", build_dummy)):
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         occ.component.name = name
         body = build(occ.component)
