@@ -30,7 +30,7 @@ Everything below is confirmed by logic-analyser captures on this controller (Sof
 
 | Path | What |
 |---|---|
-| `SPEC.md` | PCB design: RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, MODULE/LISTEN jumper |
+| `SPEC.md` | PCB design: RJ12 jack, C6 DevKit, receive resistor, 2N3904 transmit stage, CONTROL/LISTEN jumper |
 | `firmware/` | ESPHome package `roth-touchline.yaml` and the `roth_rs` external component; `local.yaml` builds the device from the working copy |
 | `hardware/` | KiCad 10 project, with the `Roth_RS` library (DevKit symbol and socket footprint, the RJ12 jack on hand) |
 | `scripts/fab.sh` | ERC + DRC (with schematic parity), then gerbers, drill files and a parts list into `fab/` |

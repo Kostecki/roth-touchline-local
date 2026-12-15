@@ -1,7 +1,7 @@
 "Refs","Value","Footprint","DNP","Qty"
 "J1","RJ12 6P6C","RJ12_6P6C_SideEntry_OnHand","","1"
 "J2","GND/RX/TX","PinHeader_1x03_P2.54mm_Vertical","","1"
-"JP1","MODULE/LISTEN","PinHeader_1x03_P2.54mm_Vertical","","1"
+"JP1","CONTROL/LISTEN","PinHeader_1x03_P2.54mm_Vertical","","1"
 "Q1","2N3904","TO-92_Inline_Wide","","1"
 "R1","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal","","1"
 "R2","100","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal","","1"
